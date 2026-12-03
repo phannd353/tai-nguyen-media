@@ -1,0 +1,25 @@
+const protectedResourceConfig = {
+  title: "Tài nguyên",
+  descriptionUpdate: "Cập nhật tài nguyên",
+  description: "Quản lý tài nguyên",
+  delete: "Xóa",
+  edit: "Chỉnh sửa",
+  update: "Cập nhật",
+  questionDelete: "Bạn có chắc chắn muốn xóa tài nguyên này không?",
+  warning: "Thao tác này không thể hoàn tác.",
+  cancel: "Hủy",
+  confirm: "Xác nhận",
+  tableHeader: ["Tài nguyên", "Ngày", "Thao tác"],
+  updateResource: "Cập nhật tài nguyên",
+  newResource: "Tạo tài nguyên mới",
+  successDelete: "Đã xóa tài nguyên.",
+  successCreate: "Đã tạo tài nguyên.",
+  successUpdate: "Đã cập nhật tài nguyên.",
+  errorCreate: "Không thể tạo tài nguyên.",
+  errorDelete: "Không thể xóa tài nguyên.",
+  errorUpdate: "Không thể cập nhật tài nguyên.",
+  pleaseWait: "Vui lòng đợi...",
+  untitled: "Tài nguyên chưa có tiêu đề",
+};
+
+export default protectedResourceConfig;

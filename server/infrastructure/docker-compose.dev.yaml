@@ -1,0 +1,24 @@
+services:
+  tnmeida-pgdb:
+    image: postgres:alpine
+    container_name: tnmeida-pgdb
+    environment:
+      POSTGRES_USER: tnmedia
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: tnmedia
+    ports:
+      - '5432:5432'
+    volumes:
+      - tnmeida-pgdb-data:/var/lib/postgresql
+
+  tnmeida-rdb:
+    image: redis:alpine
+    container_name: tnmeida-rdb
+    ports:
+      - '6379:6379'
+    volumes:
+      - tnmeida-rdb-data:/data
+
+volumes:
+  tnmeida-pgdb-data:
+  tnmeida-rdb-data:

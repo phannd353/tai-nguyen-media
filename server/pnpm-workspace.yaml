@@ -1,0 +1,11 @@
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': true
+  cpu-features: true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  protobufjs: true
+  ssh2: true
+  unrs-resolver: true
+  workerd: true
