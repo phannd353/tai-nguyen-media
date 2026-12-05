@@ -10,7 +10,7 @@ const ResourceRefreshOnce = () => {
 
   useEffect(() => {
     if (search === "refresh") {
-      router.refresh();
+      router.replace("/cmsdesk/resources");
     }
   }, [search, router]);
   return null;

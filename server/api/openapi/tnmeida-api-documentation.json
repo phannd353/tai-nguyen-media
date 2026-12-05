@@ -8878,6 +8878,13 @@
             "type": "string",
             "format": "url"
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "url"
+            }
+          },
           "creatorId": {
             "type": "string",
             "description": "ID của người tạo tài nguyên"
@@ -8986,6 +8993,13 @@
             "type": "string",
             "format": "url"
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "url"
+            }
+          },
           "creatorId": {
             "type": "string",
             "description": "ID của người tạo tài nguyên"
@@ -9074,6 +9088,13 @@
             "type": "string",
             "format": "url"
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "url"
+            }
+          },
           "categoryId": {
             "type": "string",
             "format": "uuid",
@@ -9109,6 +9130,13 @@
           "thumbnail": {
             "type": "string",
             "format": "url"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "url"
+            }
           },
           "categoryId": {
             "type": "string",

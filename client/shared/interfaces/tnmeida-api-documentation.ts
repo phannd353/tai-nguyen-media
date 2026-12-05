@@ -1208,6 +1208,7 @@ export interface components {
             price: number;
             /** Format: url */
             thumbnail?: string;
+            media: string[];
             /** @description ID của người tạo tài nguyên */
             creatorId: string;
             /** Format: uuid */
@@ -1253,6 +1254,7 @@ export interface components {
             price: number;
             /** Format: url */
             thumbnail?: string;
+            media: string[];
             /** @description ID của người tạo tài nguyên */
             creatorId: string;
             /** Format: uuid */
@@ -1286,6 +1288,7 @@ export interface components {
             price: number;
             /** Format: url */
             thumbnail?: string;
+            media?: string[];
             /** Format: uuid */
             categoryId?: string | null;
         };
@@ -1297,6 +1300,7 @@ export interface components {
             price?: number;
             /** Format: url */
             thumbnail?: string;
+            media?: string[];
             /** Format: uuid */
             categoryId?: string | null;
             views?: number;

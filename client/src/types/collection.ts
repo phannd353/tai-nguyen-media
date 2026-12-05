@@ -5,7 +5,8 @@ export type UserBriefResponseDto =
 
 export type ResourceResponseDto =
   components["schemas"]["ResourceDetailResponseDto"];
-export type ResourceBriefResponseDto = ResourceResponseDto;
+export type ResourceBriefResponseDto =
+  components["schemas"]["ResourceBriefResponseDto"];
 export type ResourceCreateDto = components["schemas"]["ResourceBaseCreateDto"];
 export type ResourceUpdateDto = components["schemas"]["ResourceBaseUpdateDto"];
 

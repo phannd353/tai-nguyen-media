@@ -1,8 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PackageOpen, Search } from "lucide-react";
-import Thumbnail from "@/components/Thumbnail";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  PackageOpen,
+  Search,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,6 +23,7 @@ import {
   ResourceBriefResponseDto,
 } from "@/types/collection";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 
 interface ResourceCatalogProps {
   resources: ResourceBriefResponseDto[];
@@ -29,6 +35,32 @@ const vndFormatter = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
   maximumFractionDigits: 0,
 });
+
+const FACEBOOK_CONTACT_URL =
+  "https://www.facebook.com/profile.php?id=61595124602468";
+
+type MediaDisplayType = "drive" | "image" | "link" | "video";
+
+function getMediaDisplayType(value: string): MediaDisplayType {
+  try {
+    const url = new URL(value);
+    if (url.hostname === "drive.google.com") return "drive";
+    if (/\.(avif|gif|jpe?g|png|svg|webp)$/i.test(url.pathname)) return "image";
+    if (/\.(m4v|mov|mp4|ogv|webm)$/i.test(url.pathname)) return "video";
+  } catch {
+    return "link";
+  }
+  return "link";
+}
+
+function getGoogleDrivePreviewUrl(value: string) {
+  const url = new URL(value);
+  const fileId =
+    url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ?? url.searchParams.get("id");
+  return fileId
+    ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview?autoplay=1`
+    : value;
+}
 
 const categoryColors = [
   {
@@ -97,6 +129,16 @@ function getCategoryColors(categoryId: string) {
   return categoryColors[hash % categoryColors.length];
 }
 
+function getCategoryOrder(category: CategoryResponseDto) {
+  const identifier = `${category.slug} ${category.name}`.toLocaleLowerCase(
+    "vi",
+  );
+  if (/cap[\s-]*cut/.test(identifier)) return 0;
+  if (/(^|[^a-z])ae([^a-z]|$)|after[\s-]*effects/.test(identifier)) return 1;
+  if (/(^|[^a-z])pr([^a-z]|$)|premiere/.test(identifier)) return 2;
+  return 3;
+}
+
 export default function ResourceCatalog({
   resources,
   categories,
@@ -105,6 +147,20 @@ export default function ResourceCatalog({
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [selectedResource, setSelectedResource] =
     useState<ResourceBriefResponseDto | null>(null);
+  const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+
+  const orderedCategories = useMemo(
+    () =>
+      categories
+        .map((category, index) => ({ category, index }))
+        .sort(
+          (a, b) =>
+            getCategoryOrder(a.category) - getCategoryOrder(b.category) ||
+            a.index - b.index,
+        )
+        .map(({ category }) => category),
+    [categories],
+  );
 
   const filteredResources = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("vi");
@@ -121,6 +177,12 @@ export default function ResourceCatalog({
       return matchesCategory && searchableText.includes(normalizedSearch);
     });
   }, [resources, search, selectedCategoryIds]);
+
+  const selectedMedia = selectedResource?.media?.[selectedMediaIndex];
+  const selectedMediaCount = selectedResource?.media?.length ?? 0;
+  const selectedMediaType = selectedMedia
+    ? getMediaDisplayType(selectedMedia)
+    : null;
 
   return (
     <section className="space-y-8" aria-labelledby="resource-catalog-title">
@@ -164,7 +226,7 @@ export default function ResourceCatalog({
           >
             Tất cả danh mục
           </Button>
-          {categories.map((category) => (
+          {orderedCategories.map((category) => (
             <Button
               key={category.id}
               aria-pressed={selectedCategoryIds.includes(category.id)}
@@ -196,16 +258,15 @@ export default function ResourceCatalog({
               key={resource.id}
               className="h-full overflow-hidden transition-shadow hover:shadow-lg"
             >
-              <div className="overflow-hidden bg-muted">
+              <div className="relative overflow-hidden bg-muted">
                 {resource.thumbnail ? (
                   <div className="aspect-[2/3] w-full object-contain">
-                    <Thumbnail
+                    <Image
                       alt={resource.title}
                       className="h-full w-full object-contain"
-                      containerClassName="h-full w-full"
                       src={resource.thumbnail}
-                      width={100}
-                      height={200}
+                      width={400}
+                      height={600}
                     />
                   </div>
                 ) : (
@@ -213,6 +274,15 @@ export default function ResourceCatalog({
                     <PackageOpen aria-hidden="true" className="size-10" />
                   </div>
                 )}
+                <button
+                  aria-label={`Xem chi tiết ${resource.title}`}
+                  className="absolute inset-0 size-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary"
+                  onClick={() => {
+                    setSelectedMediaIndex(0);
+                    setSelectedResource(resource);
+                  }}
+                  type="button"
+                />
               </div>
               <CardContent className="flex flex-col gap-3 p-5">
                 <div className="flex items-center justify-between gap-3">
@@ -233,13 +303,14 @@ export default function ResourceCatalog({
                   {resource.title}
                 </CardTitle>
 
-                <Button
-                  className="mt-auto w-full"
-                  onClick={() => setSelectedResource(resource)}
-                  type="button"
+                <a
+                  className="inline-flex h-8 w-full items-center justify-center rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  href={FACEBOOK_CONTACT_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
                 >
-                  Xem chi tiết
-                </Button>
+                  Liên hệ ngay
+                </a>
               </CardContent>
             </Card>
           ))}
@@ -259,7 +330,10 @@ export default function ResourceCatalog({
 
       <Dialog
         onOpenChange={(open) => {
-          if (!open) setSelectedResource(null);
+          if (!open) {
+            setSelectedResource(null);
+            setSelectedMediaIndex(0);
+          }
         }}
         open={selectedResource !== null}
       >
@@ -281,37 +355,106 @@ export default function ResourceCatalog({
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-6 sm:grid-cols-2">
-                <div className="overflow-hidden rounded-lg bg-muted">
-                  {selectedResource.thumbnail ? (
-                    <div className="aspect-[2/3] w-full object-contain">
-                      <Thumbnail
-                        alt={selectedResource.title}
-                        className="h-full w-full object-cover"
-                        containerClassName="h-full w-full"
-                        height={600}
-                        src={selectedResource.thumbnail}
-                        width={800}
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
-                      <PackageOpen aria-hidden="true" className="size-12" />
+                <div className="space-y-3">
+                  <div className="flex aspect-[2/3] items-center justify-center overflow-hidden rounded-lg bg-muted">
+                    {selectedMedia ? (
+                      selectedMediaType === "image" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={`${selectedMediaIndex}-${selectedMedia}`}
+                          src={selectedMedia}
+                          alt={`Media ${selectedMediaIndex + 1} của ${selectedResource.title}`}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : selectedMediaType === "video" ? (
+                        <video
+                          key={`${selectedMediaIndex}-${selectedMedia}`}
+                          src={selectedMedia}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full"
+                        />
+                      ) : selectedMediaType === "drive" ? (
+                        <iframe
+                          key={`${selectedMediaIndex}-${selectedMedia}`}
+                          src={getGoogleDrivePreviewUrl(selectedMedia)}
+                          title={`Media ${selectedMediaIndex + 1} của ${selectedResource.title}`}
+                          className="h-full w-full border-0"
+                          allow="autoplay"
+                        />
+                      ) : (
+                        <a
+                          href={selectedMedia}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 text-primary hover:underline"
+                        >
+                          <ExternalLink aria-hidden="true" className="size-5" />
+                          Mở media
+                        </a>
+                      )
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                        <PackageOpen aria-hidden="true" className="size-10" />
+                        <span>Chưa có media cho tài nguyên này.</span>
+                      </div>
+                    )}
+                  </div>
+                  {selectedMediaCount > 0 && (
+                    <div className="flex items-center justify-between">
+                      <button
+                        aria-label="Media trước"
+                        onClick={() =>
+                          setSelectedMediaIndex((index) =>
+                            (index - 1 + selectedMediaCount) %
+                              selectedMediaCount,
+                          )
+                        }
+                        type="button"
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <ChevronLeft aria-hidden="true" />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="text-sm text-muted-foreground"
+                      >
+                        {selectedMediaIndex + 1} / {selectedMediaCount}
+                      </span>
+                      <button
+                        aria-label="Media tiếp theo"
+                        onClick={() =>
+                          setSelectedMediaIndex((index) =>
+                            (index + 1) % selectedMediaCount,
+                          )
+                        }
+                        type="button"
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <ChevronRight aria-hidden="true" />
+                      </button>
                     </div>
                   )}
                 </div>
-                <div className="space-y-4">
-                  <p className="text-2xl font-bold">
-                    {vndFormatter.format(selectedResource.price)}
-                  </p>
-                  <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
-                    {selectedResource.description || "Chưa có mô tả."}
-                  </p>
-                  {selectedResource.creator?.name && (
-                    <p className="text-sm">
-                      <span className="text-muted-foreground">Người tạo: </span>
-                      {selectedResource.creator.name}
+                <div className="space-y-4 flex flex-col justify-between">
+                  <div>
+                    <p className="text-2xl font-bold">
+                      {vndFormatter.format(selectedResource.price)}
                     </p>
-                  )}
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+                      {selectedResource.description || "Chưa có mô tả."}
+                    </p>
+                  </div>
+                  <div className="flex justify-end">
+                    <a
+                      href={FACEBOOK_CONTACT_URL}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Button>Liên hệ ngay</Button>
+                    </a>
+                  </div>
                 </div>
               </div>
             </>

@@ -12,6 +12,7 @@ export class ResourceBriefResponseDto extends PickType(ResourceBaseDto, [
   'description',
   'price',
   'thumbnail',
+  'media',
   'creatorId',
   'categoryId',
   'views',
@@ -32,6 +33,10 @@ export class ResourceBriefResponseDto extends PickType(ResourceBaseDto, [
   @Expose()
   @ApiProperty({ format: 'date-time' })
   updatedAt!: Date;
+
+  @Expose()
+  @ApiProperty({ type: String, isArray: true, format: 'url' })
+  media!: string[];
 }
 
 @Exclude()

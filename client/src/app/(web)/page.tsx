@@ -42,14 +42,14 @@ export default async function HomeTimePage() {
     url: `${CLIENT_HOST}`,
     description: metadata.description,
     inLanguage: locale === "vi" ? "vi-VN" : "en-US",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${CLIENT_HOST}/blog?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    // potentialAction: {
+    //   "@type": "SearchAction",
+    //   target: {
+    //     "@type": "EntryPoint",
+    //     urlTemplate: `${CLIENT_HOST}/blog?q={search_term_string}`,
+    //   },
+    //   "query-input": "required name=search_term_string",
+    // },
   };
 
   const breadcrumbJsonLd = {

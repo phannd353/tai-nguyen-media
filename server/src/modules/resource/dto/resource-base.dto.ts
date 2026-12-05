@@ -1,5 +1,6 @@
 import { Exclude, Expose, Transform } from 'class-transformer';
 import {
+  IsArray,
   IsInt,
   IsNumber,
   IsOptional,
@@ -53,6 +54,13 @@ export class ResourceBaseDto {
   @IsUrl()
   @Transform(({ value }) => value?.trim())
   thumbnail?: string;
+
+  @Expose()
+  @ApiPropertyOptional({ type: String, isArray: true, format: 'url' })
+  @IsOptional()
+  @IsArray()
+  @IsUrl({}, { each: true })
+  media?: string[];
 
   @Expose()
   @ApiProperty({ description: 'ID của người tạo tài nguyên' })

@@ -39,6 +39,7 @@ describe('ResourceService', () => {
       slug: 'a-resource',
       description: 'Description',
       price: 12.5,
+      media: ['https://example.com/media.mp4'],
     });
 
     expect(prisma.resource.create).toHaveBeenCalledWith({
@@ -48,6 +49,7 @@ describe('ResourceService', () => {
         description: 'Description',
         price: 12.5,
         thumbnail: undefined,
+        media: ['https://example.com/media.mp4'],
         creatorId: 'creator-id',
         categoryId: undefined,
       },
@@ -93,12 +95,18 @@ describe('ResourceService', () => {
     prisma.resource.findUnique.mockResolvedValue({ id: 'resource-id' });
     prisma.resource.update.mockResolvedValue({ id: 'resource-id' });
 
-    await service.updateResource('resource-id', { price: 24.5 });
+    await service.updateResource('resource-id', {
+      price: 24.5,
+      media: ['https://example.com/updated-media.mp4'],
+    });
 
     expect(prisma.resource.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'resource-id' },
-        data: expect.objectContaining({ price: 24.5 }),
+        data: expect.objectContaining({
+          price: 24.5,
+          media: ['https://example.com/updated-media.mp4'],
+        }),
       }),
     );
   });

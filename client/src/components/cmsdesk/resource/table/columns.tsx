@@ -6,7 +6,7 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { ResourceBriefResponseDto } from "@/types/collection";
 import Link from "@/i18n/navigation";
-import Thumbnail from "@/components/Thumbnail";
+import Image from "next/image";
 
 export const columns: ColumnDef<ResourceBriefResponseDto>[] = [
   {
@@ -18,7 +18,7 @@ export const columns: ColumnDef<ResourceBriefResponseDto>[] = [
       const thumbnail: string = row.getValue("thumbnail");
       return (
         <div className="aspect-square h-full w-96 items-center">
-          <Thumbnail
+          <Image
             src={thumbnail || "/assets/image/not-found.webp"}
             width={384}
             height={384}

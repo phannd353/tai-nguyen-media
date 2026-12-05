@@ -1,6 +1,11 @@
 "use client";
 
-import { Loader2 as SpinnerIcon } from "lucide-react";
+import {
+  ExternalLink,
+  Image as ImageIcon,
+  Loader2 as SpinnerIcon,
+  Video as VideoIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -20,6 +25,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -43,7 +49,6 @@ import { resourceEditFormSchema } from "@/lib/validation/resource";
 import { CategoryResponseDto, ResourceResponseDto } from "@/types/collection";
 import { updateResource } from "@/services/resource.service";
 import ImageInput from "../ImageInput";
-import Thumbnail from "@/components/Thumbnail";
 
 interface EditorProps {
   resource: ResourceResponseDto;
@@ -58,26 +63,37 @@ const vndFormatter = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 0,
 });
 
-function isGoogleDriveUrl(value?: string) {
-  if (!value) return false;
-  try {
-    const hostname = new URL(value).hostname;
-    return (
-      hostname === "drive.google.com" ||
-      hostname.endsWith(".googleusercontent.com")
-    );
-  } catch {
-    return false;
-  }
+function parseMediaUrls(value: string) {
+  return value
+    .split(/\r?\n/)
+    .map((url) => url.trim())
+    .filter(Boolean);
+}
+
+function getMediaPreviewType(value: string) {
+  const url = new URL(value);
+  if (url.hostname === "drive.google.com") return "drive";
+  if (/\.(avif|gif|jpe?g|png|svg|webp)$/i.test(url.pathname))
+    return "image";
+  if (/\.(m4v|mov|mp4|ogv|webm)$/i.test(url.pathname))
+    return "video";
+  return "link";
+}
+
+function getGoogleDrivePreviewUrl(value: string) {
+  const url = new URL(value);
+  const fileId =
+    url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ??
+    url.searchParams.get("id");
+  return fileId
+    ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`
+    : value;
 }
 
 const Editor: FC<EditorProps> = ({ resource, categories }) => {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [isPriceFocused, setIsPriceFocused] = useState(false);
-  const [thumbnailMode, setThumbnailMode] = useState<"library" | "drive">(
-    isGoogleDriveUrl(resource.thumbnail) ? "drive" : "library",
-  );
 
   const form = useForm<EditorFormValues>({
     resolver: zodResolver(resourceEditFormSchema),
@@ -86,11 +102,13 @@ const Editor: FC<EditorProps> = ({ resource, categories }) => {
       slug: resource.slug,
       price: resource.price,
       thumbnail: resource.thumbnail ?? "",
+      media: resource.media.join("\n"),
       description: resource.description ?? "",
       categoryId: resource.category?.id ?? undefined,
     },
     mode: "onChange",
   });
+  const mediaUrls = parseMediaUrls(form.watch("media"));
 
   async function onSubmit(data: EditorFormValues) {
     setIsSaving(true);
@@ -100,13 +118,14 @@ const Editor: FC<EditorProps> = ({ resource, categories }) => {
         slug: data.slug,
         price: data.price,
         thumbnail: data.thumbnail,
+        media: parseMediaUrls(data.media),
         description: data.description || undefined,
         categoryId: data.categoryId || null,
       });
 
       if (response.statusCode < 400) {
         toast.success(protectedResourceConfig.successUpdate);
-        router.push("/cmsdesk/resources?search=refresh");
+        router.push("/cmsdesk/resources");
       } else {
         toast.error(
           `${protectedResourceConfig.errorUpdate} ${response.message}`,
@@ -225,68 +244,14 @@ const Editor: FC<EditorProps> = ({ resource, categories }) => {
               name="thumbnail"
               render={({ field }) => (
                 <FormItem>
-                  <div className="mb-4 flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant={
-                        thumbnailMode === "library" ? "default" : "outline"
-                      }
-                      onClick={() => {
-                        if (thumbnailMode !== "library") {
-                          form.setValue("thumbnail", "", { shouldDirty: true });
-                        }
-                        setThumbnailMode("library");
-                      }}
-                    >
-                      Chọn ảnh
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={
-                        thumbnailMode === "drive" ? "default" : "outline"
-                      }
-                      onClick={() => {
-                        if (thumbnailMode !== "drive") {
-                          form.setValue("thumbnail", "", { shouldDirty: true });
-                        }
-                        setThumbnailMode("drive");
-                      }}
-                    >
-                      Liên kết Google Drive
-                    </Button>
-                  </div>
-                  {thumbnailMode === "library" ? (
-                    <FormControl>
-                      <ImageInput
-                        label="Tải ảnh tài nguyên lên"
-                        name="thumbnail"
-                        value={field.value ?? ""}
-                        onChange={field.onChange}
-                      />
-                    </FormControl>
-                  ) : (
-                    <>
-                      <FormControl>
-                        <Input
-                          type="url"
-                          placeholder="https://drive.google.com/file/d/..."
-                          {...field}
-                          value={field.value ?? ""}
-                        />
-                      </FormControl>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        Đảm bảo tệp Google Drive được chia sẻ công khai bằng
-                        liên kết.
-                      </p>
-                      {field.value && (
-                        <Thumbnail
-                          src={field.value}
-                          alt=""
-                          className="aspect-square"
-                        />
-                      )}
-                    </>
-                  )}
+                  <FormControl>
+                    <ImageInput
+                      label="Chọn ảnh bìa từ thư viện ảnh"
+                      name="thumbnail"
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -369,6 +334,117 @@ const Editor: FC<EditorProps> = ({ resource, categories }) => {
                 </FormItem>
               )}
             />
+          </CardContent>
+        </Card>
+
+        <Card className="col-span-12">
+          <CardHeader>
+            <CardTitle>Media tài nguyên</CardTitle>
+            <CardDescription>
+              Quản lý các liên kết media hiển thị cùng tài nguyên.
+            </CardDescription>
+          </CardHeader>
+          <Separator />
+          <CardContent>
+            <FormField
+              control={form.control}
+              name="media"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Danh sách liên kết media</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      className="min-h-32 resize-y"
+                      placeholder={"https://example.com/video.mp4\nhttps://example.com/file"}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Nhập mỗi liên kết HTTP hoặc HTTPS trên một dòng. Để trống
+                    để xóa toàn bộ media.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {mediaUrls.length > 0 ? (
+              <div className="grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+                {mediaUrls.map((url, index) => {
+                  let previewType: string | null = null;
+                  try {
+                    previewType = getMediaPreviewType(url);
+                  } catch {
+                    return null;
+                  }
+
+                  return (
+                    <div
+                      key={`${url}-${index}`}
+                      className="min-w-0 overflow-hidden rounded-lg border"
+                    >
+                      <div className="flex aspect-video items-center justify-center overflow-hidden bg-muted">
+                        {previewType === "image" ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={url}
+                            alt={`Xem trước media ${index + 1}`}
+                            className="h-full w-full object-contain"
+                            loading="lazy"
+                          />
+                        ) : previewType === "video" ? (
+                          <video
+                            src={url}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full"
+                          />
+                        ) : previewType === "drive" ? (
+                          <iframe
+                            src={getGoogleDrivePreviewUrl(url)}
+                            title={`Xem trước media ${index + 1}`}
+                            className="h-full w-full border-0"
+                            allow="autoplay"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="size-8"
+                            />
+                            <span className="text-sm">
+                              Không có bản xem trước
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 p-3 text-sm text-primary hover:underline"
+                      >
+                        {previewType === "image" ? (
+                          <ImageIcon
+                            aria-hidden="true"
+                            className="size-4 shrink-0"
+                          />
+                        ) : previewType === "video" || previewType === "drive" ? (
+                          <VideoIcon aria-hidden="true" className="size-4 shrink-0" />
+                        ) : (
+                          <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+                        )}
+                        <span className="truncate">{url}</span>
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="pt-4 text-sm text-muted-foreground">
+                Bản xem trước media sẽ xuất hiện tại đây sau khi thêm liên kết.
+              </p>
+            )}
           </CardContent>
         </Card>
 

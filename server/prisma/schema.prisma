@@ -91,6 +91,7 @@ model Resource {
   description String?  @db.Text
   price       Float
   thumbnail   String?
+  media       String[] @default([])
   creatorId   String
   categoryId  String?  @db.Uuid
   views       Int      @default(0)

@@ -67,14 +67,14 @@ const ResourceEditButton: FC<ResourceEditButtonProps> = ({ id }) => {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            onSelect={() => router.push(`/cmsdesk/resources/${id}`)}
+            onClick={() => router.push(`/cmsdesk/resources/${id}`)}
           >
             {protectedResourceConfig.edit}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="flex cursor-pointer items-center text-destructive focus:text-destructive"
-            onSelect={() => setShowDeleteAlert(true)}
+            onClick={() => setShowDeleteAlert(true)}
           >
             {protectedResourceConfig.delete}
           </DropdownMenuItem>

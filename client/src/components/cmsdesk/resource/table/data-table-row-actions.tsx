@@ -2,15 +2,14 @@
 
 import ResourceEditButton from '@/components/cmsdesk/resource/buttons/resource-edit-button';
 import { Row } from '@tanstack/react-table';
+import { ResourceBriefResponseDto } from '@/types/collection';
 
-interface DataTableRowActionsProps<TData> {
-  row: Row<TData>;
+interface DataTableRowActionsProps {
+  row: Row<ResourceBriefResponseDto>;
 }
 
-export function DataTableRowActions<TData>({
+export function DataTableRowActions({
   row,
-}: DataTableRowActionsProps<TData>) {
-  return (
-    <ResourceEditButton id={row.getValue('id')} />
-  );
+}: DataTableRowActionsProps) {
+  return <ResourceEditButton id={row.original.id} />;
 }

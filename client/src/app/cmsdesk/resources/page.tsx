@@ -27,7 +27,10 @@ async function findResourcesHandler(
   try {
     const page = typeof query.page === "string" ? query.page : "1";
     const limit = typeof query.limit === "string" ? query.limit : "100";
-    const search = typeof query.search === "string" ? query.search : undefined;
+    const search =
+      typeof query.search === "string" && query.search !== "refresh"
+        ? query.search
+        : undefined;
     const { data } = await getResources({
       page,
       limit,

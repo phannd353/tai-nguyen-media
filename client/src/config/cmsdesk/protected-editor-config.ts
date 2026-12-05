@@ -19,7 +19,7 @@ const protectedEditorConfig = {
   formImageSize: 'Dung lượng tệp không được vượt quá 6 MB.',
   coverImageTitle: 'Ảnh bìa',
   formCoverImageUploadFile: 'Tải tệp lên',
-  coverImageDescription: 'Bạn có thể tải lên một ảnh bìa.',
+  coverImageDescription: 'Chọn một ảnh bìa từ Image Service.',
   galleryImageTitle: 'Thư viện ảnh',
   galleryImageDescription: 'Bạn có thể tải lên tối đa ',
   submit: 'Cập nhật',
